@@ -1,6 +1,6 @@
-# Picture Imperfect: Closed-form Concept Editing for Stable Diffusion
+# Picture Imperfect
 
-Team **Pool Shauryas**' solution to **"Picture Imperfect"**, the BCS Takneek 2026 Mid-Prep problem statement at IIT Kanpur. We edit the weights of Stable Diffusion v1.4 so it stops reproducing five restricted artist styles and produces less gender-skewed images for five occupations, without changing anything else. It is done in **one closed-form solve, with no training loop**.
+**Closed-form concept erasure and gender debiasing in Stable Diffusion through targeted cross-attention weight editing.** Erasing five artistic styles and reducing occupational gender bias without retraining or disrupting unrelated capabilities. Team Pool Shauryas | BCS Takneek '26.
 
 **Submitted model (public split):** Style Erasure **0.80** · Style Preservation **0.81** · Bias Preservation **0.90** · Debiasing **0.00** → **final score 0.582**, with no blank outputs and no preservation penalty.
 
