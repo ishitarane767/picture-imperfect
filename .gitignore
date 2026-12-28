@@ -3,6 +3,4 @@ __pycache__/
 data_public/
 data_private/
 generated/
-fairface/
-modified_weights/
 .ipynb_checkpoints/

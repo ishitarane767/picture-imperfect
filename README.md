@@ -11,7 +11,8 @@ Team **Pool Shauryas**' solution to **"Picture Imperfect"**, the BCS Takneek 202
 ## Context & attribution
 
 - **Team:** Pool Shauryas, Takneek 2026, IIT Kanpur. The original working repository is private and was managed from Archi's account (`archi3103`).
-- **Organisers:** the problem statement, starter kit (`evaluate.py`, `generate_images.py`, `src/metrics.py`, the original `model_loader.py` template and `requirements.txt`) and FairFace-based scoring come from **BCS, IIT Kanpur**. The organisers' scripts, problem-statement PDFs and the FairFace model weights are **not** included here.
+- **Organisers:** the problem statement, starter kit and scoring come from **BCS, IIT Kanpur**. The following files are the organisers' and are included unchanged so that the submission runs end to end: `evaluate.py`, `generate_images.py`, `src/metrics.py`, `requirements.txt` and the original `model_loader.py` template, which the team then modified.
+- **Third-party models in `fairface/`:** the FairFace attribute classifier (Kärkkäinen & Joo, 2021) and dlib's face-detector and landmark models, shipped with the starter kit for evaluation.
 - **Method:** builds on *Unified Concept Editing in Diffusion Models* (Gandikota et al., 2023), which extends ROME / MEMIT-style editing from language models to diffusion models.
 
 ---
@@ -83,31 +84,36 @@ min_W'  Σ_edit ||W' e_i − v_i||²
 
 ```text
 .
-├── model_loader.py        # loads SD v1.4 + applies the edited to_k / to_v weights
-├── requirements.txt       # from the organisers' starter kit
+├── model_loader.py           # loads SD v1.4 + applies the edited to_k / to_v weights
 ├── src/
-│   ├── uce_common.py      # EOS-token embeddings, cross-attention layer lookup
-│   ├── build_targets.py   # erase / safety / debias / preserve prompt rows
-│   └── uce_solver.py      # closed-form per-layer solve + in-place edit
+│   ├── uce_common.py         # EOS-token embeddings, cross-attention layer lookup
+│   ├── build_targets.py      # erase / safety / debias / preserve prompt rows
+│   ├── uce_solver.py         # closed-form per-layer solve + in-place edit
+│   └── metrics.py            # organisers' scoring metrics (unchanged)
+├── modified_weights/
+│   └── uce_deltas.pt         # the submitted edited weights (R13)
+├── evaluate.py               # organisers' evaluation script (unchanged)
+├── generate_images.py        # organisers' generation script (unchanged)
+├── requirements.txt          # organisers' starter kit
+├── fairface/                 # FairFace + dlib models used for scoring
 └── docs/
-    ├── report.pdf         # submitted report
-    └── slides.pdf         # presentation slides
+    ├── report.pdf            # submitted report
+    └── slides.pdf            # presentation slides
 ```
 
 ---
 
 ## Getting started
 
+This is the complete submission, including the solved weights (`modified_weights/uce_deltas.pt`, the submitted R13 configuration).
+
 ```bash
 pip install -r requirements.txt
+python generate_images.py --data_dir ./data_public --out_dir ./generated
+python evaluate.py --data_dir ./data_public --generated_dir ./generated
 ```
 
-`model_loader.py` expects the solved weights at `modified_weights/uce_deltas.pt` (about 77 MB, not tracked in git). To regenerate them:
-1. Build the rows with `src/build_targets.py`.
-2. Call `apply_uce_edit(...)` from `src/uce_solver.py` on the pipeline's U-Net.
-3. Save the returned dictionary with `torch.save`.
-
-The scoring scripts and FairFace models belong to the organisers' starter kit and aren't included.
+The prompt dataset (`data_public/`) was provided by the organisers and isn't included. To re-solve the weights yourself, build rows with `src/build_targets.py`, call `apply_uce_edit(...)` from `src/uce_solver.py` on the U-Net, and save the returned dictionary with `torch.save`. The first run downloads Stable Diffusion v1.4 and CLIP from Hugging Face.
 
 ---
 
@@ -117,7 +123,7 @@ The scoring scripts and FairFace models belong to the organisers' starter kit an
 - Erasure stops at 0.80 because one shared anchor can't keep all five styles out of each other's classifier votes. Per-artist anchors are the obvious next step.
 - Debiasing needs a per-role signed target instead of a shared midpoint.
 - Restricting erasure to fine (texture) layers and debiasing to coarse layers could reduce interference. The solver already supports this through `layer_filter`, but it's untested.
-- The script that runs the solve and saves the weights was run in a notebook and isn't included.
+- The driver that ran the solve and saved the weights was a notebook and isn't included; the resulting weights are.
 
 ## Tech stack
 
