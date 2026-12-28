@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+data_public/
+data_private/
+generated/
+fairface/
+modified_weights/
+.ipynb_checkpoints/
